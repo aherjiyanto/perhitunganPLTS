@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator PLTS Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .bar-transition {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-6">
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-blue-900 tracking-tight">Kalkulator PLTS Pro</h1>
+            <p class="text-gray-500 mt-2">Solusi Perencanaan Energi Surya Terpadu & Akurat</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Kolom Input -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- 1. Daftar Beban -->
+                <div class="card p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 w-8 h-8 flex items-center justify-center rounded-full text-sm">1</span>
+                            Daftar Beban Listrik
+                        </h2>
+                        <button onclick="addRow()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-all shadow-md">
+                            + Tambah Alat
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-gray-400 text-xs uppercase tracking-wider border-b">
+                                    <th class="pb-3 font-semibold">Nama Alat</th>
+                                    <th class="pb-3 font-semibold w-24">Daya (W)</th>
+                                    <th class="pb-3 font-semibold w-20">Jam</th>
+                                    <th class="pb-3 font-semibold w-28 text-right">Energi (Wh)</th>
+                                    <th class="pb-3 w-10 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loadTable">
+                                <tr class="border-b item-row">
+                                    <td class="py-4"><input type="text" value="Lampu LED Utama" class="w-full bg-transparent outline-none font-medium text-gray-700"></td>
+                                    <td><input type="number" value="50" oninput="calculate()" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg watt-input"></td>
+                                    <td><input type="number" value="12" oninput="calculate()" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg hour-input"></td>
+                                    <td class="text-right font-bold total-wh text-blue-600">600</td>
+                                    <td class="text-center"><button onclick="removeRow(this)" class="text-red-300 hover:text-red-500 transition">✕</button></td>
+                                </tr>
+                                <tr class="border-b item-row">
+                                    <td class="py-4"><input type="text" value="Kulkas Inverter" class="w-full bg-transparent outline-none font-medium text-gray-700"></td>
+                                    <td><input type="number" value="100" oninput="calculate()" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg watt-input"></td>
+                                    <td><input type="number" value="24" oninput="calculate()" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg hour-input"></td>
+                                    <td class="text-right font-bold total-wh text-blue-600">2400</td>
+                                    <td class="text-center"><button onclick="removeRow(this)" class="text-red-300 hover:text-red-500 transition">✕</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2. Parameter & Biaya -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <span class="bg-blue-100 text-blue-600 w-8 h-8 flex items-center justify-center rounded-full text-sm">2</span>
+                            Parameter Teknis
+                        </h2>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">PSH (Jam Matahari)</label>
+                                    <select id="psh" onchange="calculate()" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:border-blue-500">
+                                        <option value="3.5">3.5 Jam</option>
+                                        <option value="4" selected>4.0 Jam</option>
+                                        <option value="4.5">4.5 Jam</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Hari Cadangan</label>
+                                    <input type="number" id="backupDays" value="1" min="1" oninput="calculate()" class="w-full p-3 bg-gray-50 border rounded-xl outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Voltase Sistem</label>
+                                    <select id="systemVoltage" onchange="calculate()" class="w-full p-3 bg-gray-50 border rounded-xl outline-none">
+                                        <option value="12">12V</option>
+                                        <option value="24" selected>24V</option>
+                                        <option value="48">48V</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tipe Baterai</label>
+                                    <select id="batteryType" onchange="calculate()" class="w-full p-3 bg-gray-50 border rounded-xl outline-none">
+                                        <option value="0.5">VRLA (50%)</option>
+                                        <option value="0.8" selected>Lithium (80%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6">
+                        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <span class="bg-green-100 text-green-600 w-8 h-8 flex items-center justify-center rounded-full text-sm">3</span>
+                            Estimasi Harga (Rp)
+                        </h2>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Harga Panel (/Wp)</label>
+                                <input type="number" id="priceWp" value="8000" oninput="calculate()" class="w-full p-3 bg-gray-50 border rounded-xl outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Harga Baterai (/Ah)</label>
+                                <input type="number" id="priceAh" value="35000" oninput="calculate()" class="w-full p-3 bg-gray-50 border rounded-xl outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Visualisasi Grafik -->
+                <div class="card p-6">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4 text-center">Analisis Energi (Wh / Hari)</h2>
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600 font-medium">Kebutuhan Energi (Konsumsi)</span>
+                                <span id="labelCons" class="font-bold text-red-600">0 Wh</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-6 overflow-hidden">
+                                <div id="barCons" class="bg-red-500 h-full bar-transition" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-gray-600 font-medium">Estimasi Produksi (Panel Surya)</span>
+                                <span id="labelProd" class="font-bold text-green-600">0 Wh</span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-6 overflow-hidden">
+                                <div id="barProd" class="bg-green-500 h-full bar-transition" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Hasil -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="card gradient-bg p-8 text-white sticky top-6 shadow-2xl">
+                    <h2 class="text-2xl font-bold mb-6 border-b border-blue-400/30 pb-4">Rangkuman Sistem</h2>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="p-3 bg-white/10 rounded-2xl">☀️</div>
+                            <div>
+                                <p class="text-blue-100 text-xs font-bold uppercase tracking-tight">Kebutuhan Panel</p>
+                                <div class="flex items-baseline gap-1">
+                                    <span id="resWp" class="text-4xl font-black">0</span>
+                                    <span class="text-lg">Wp</span>
+                                </div>
+                                <p id="resPanelCount" class="text-xs text-blue-200">± 0 Lembar (540Wp)</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="p-3 bg-white/10 rounded-2xl">🔋</div>
+                            <div>
+                                <p class="text-blue-100 text-xs font-bold uppercase tracking-tight">Kapasitas Baterai</p>
+                                <div class="flex items-baseline gap-1">
+                                    <span id="resAh" class="text-4xl font-black">0</span>
+                                    <span class="text-lg">Ah</span>
+                                </div>
+                                <p id="resBatteryConfig" class="text-xs text-blue-200">Sistem 24V</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4 pt-4 border-t border-blue-400/20">
+                            <div>
+                                <p class="text-blue-200 text-[10px] uppercase font-bold">Kabel Min.</p>
+                                <p id="resCable" class="text-xl font-bold">0 mm²</p>
+                            </div>
+                            <div>
+                                <p class="text-blue-200 text-[10px] uppercase font-bold">Min. Inverter</p>
+                                <p id="resInverter" class="text-xl font-bold">0 W</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-800/40 p-5 rounded-2xl border border-white/10 mt-4">
+                            <p class="text-blue-200 text-[10px] uppercase font-bold">Total Investasi Dasar</p>
+                            <p id="resTotalCost" class="text-2xl font-black text-yellow-400">Rp 0</p>
+                            <p class="text-[10px] text-blue-200 mt-1 italic">*Hanya Panel & Baterai</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8">
+                        <button onclick="window.print()" class="w-full bg-white text-blue-700 hover:bg-blue-50 font-bold py-4 rounded-2xl transition shadow-xl flex justify-center items-center gap-2">
+                            <span>📄</span> Cetak Hasil Perhitungan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-gray-400 text-xs pb-10">
+            <p>&copy; 2024 Kalkulator PLTS Profesional. Gunakan sebagai estimasi awal perencanaan.</p>
+        </footer>
+    </div>
+
+    <script>
+        function addRow() {
+            const tbody = document.getElementById('loadTable');
+            const tr = document.createElement('tr');
+            tr.className = 'border-b item-row';
+            tr.innerHTML = `
+                <td class="py-4"><input type="text" placeholder="Nama Alat..." class="w-full bg-transparent outline-none font-medium text-gray-700"></td>
+                <td><input type="number" value="0" oninput="calculate()" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg watt-input"></td>
+                <td><input type="number" value="0" oninput="calculate()" class="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg hour-input"></td>
+                <td class="text-right font-bold total-wh text-blue-600">0</td>
+                <td class="text-center"><button onclick="removeRow(this)" class="text-red-300 hover:text-red-500 transition">✕</button></td>
+            `;
+            tbody.appendChild(tr);
+            calculate();
+        }
+
+        function removeRow(btn) {
+            btn.closest('tr').remove();
+            calculate();
+        }
+
+        function formatIdr(val) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val);
+        }
+
+        function calculate() {
+            try {
+                let totalWh = 0;
+                let peakWatt = 0;
+                const rows = document.querySelectorAll('.item-row');
+
+                rows.forEach(row => {
+                    const wInput = row.querySelector('.watt-input');
+                    const hInput = row.querySelector('.hour-input');
+                    if (wInput && hInput) {
+                        const w = parseFloat(wInput.value) || 0;
+                        const h = parseFloat(hInput.value) || 0;
+                        const wh = w * h;
+                        row.querySelector('.total-wh').innerText = wh.toLocaleString('id-ID');
+                        totalWh += wh;
+                        if (w > 0) peakWatt += w;
+                    }
+                });
+
+                // Get Values with defaults
+                const psh = parseFloat(document.getElementById('psh').value) || 4;
+                const backup = parseFloat(document.getElementById('backupDays').value) || 1;
+                const voltage = parseFloat(document.getElementById('systemVoltage').value) || 24;
+                const dod = parseFloat(document.getElementById('batteryType').value) || 0.8;
+                const priceWp = parseFloat(document.getElementById('priceWp').value) || 0;
+                const priceAh = parseFloat(document.getElementById('priceAh').value) || 0;
+
+                // 1. Panel Surya Calculation
+                const efficiencyLoss = 0.75; 
+                const wpNeeded = totalWh / (psh * efficiencyLoss);
+                
+                // 2. Battery Calculation
+                const inverterEff = 0.9; 
+                const ahNeeded = (totalWh * backup) / (voltage * dod * inverterEff);
+
+                // 3. Technical Calculation
+                const sccAmpere = wpNeeded / voltage;
+                const inverterSize = Math.max(peakWatt * 1.5, 500);
+                const cableSize = Math.max((sccAmpere * 1.25) / 5, 2.5);
+
+                // 4. Cost Estimation
+                const totalCost = (wpNeeded * priceWp) + (ahNeeded * priceAh);
+
+                // Update UI Elements
+                updateText('resWp', Math.ceil(wpNeeded));
+                updateText('resPanelCount', `± ${Math.ceil(wpNeeded/540)} Lembar (Panel 540Wp)`);
+                updateText('resAh', Math.ceil(ahNeeded));
+                updateText('resBatteryConfig', `Sistem ${voltage}V (${Math.ceil(ahNeeded/100)} unit 100Ah)`);
+                updateText('resInverter', Math.ceil(inverterSize/100)*100);
+                updateText('resCable', cableSize.toFixed(1));
+                updateText('resTotalCost', formatIdr(totalCost));
+
+                // Update Charts
+                const estimatedProd = wpNeeded * psh * efficiencyLoss;
+                updateText('labelCons', totalWh.toLocaleString('id-ID') + ' Wh');
+                updateText('labelProd', Math.round(estimatedProd).toLocaleString('id-ID') + ' Wh');
+                
+                const maxVal = Math.max(totalWh, estimatedProd, 1);
+                updateBarStyle('barCons', (totalWh / maxVal * 100) + '%');
+                updateBarStyle('barProd', (estimatedProd / maxVal * 100) + '%');
+
+            } catch (err) {
+                console.error("Calculation logic failed:", err);
+            }
+        }
+
+        function updateText(id, val) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = val;
+        }
+
+        function updateBarStyle(id, width) {
+            const el = document.getElementById(id);
+            if (el) el.style.width = width;
+        }
+
+        // Initialize on load
+        window.onload = calculate;
+    </script>
+</body>
+</html>
